@@ -1,0 +1,8 @@
+{
+  "/chat/page": "app/chat/page.js",
+  "/dashboard/page": "app/dashboard/page.js",
+  "/reconcile/page": "app/reconcile/page.js",
+  "/sessions/[id]/page": "app/sessions/[id]/page.js",
+  "/page": "app/page.js",
+  "/analytics/page": "app/analytics/page.js"
+}

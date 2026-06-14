@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>YOUKEN — FAR AWAY 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;900&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --black: #000000;
+  --near-black: #0d0d0d;
+  --ink: #191c1e;
+  --ink-dim: #45464d;
+  --border: #e0e3e5;
+  --surface: #f7f9fb;
+  --white: #ffffff;
+  --teal: #006a61;
+  --teal-dim: #004d46;
+  --teal-light: rgba(0,106,97,0.08);
+  --teal-glow: rgba(0,106,97,0.15);
+  --lavender: #7073ff;
+  --lavender-light: rgba(112,115,255,0.08);
+  --error: #ba1a1a;
+  --error-light: rgba(186,26,26,0.08);
+  --amber: #b45309;
+  --amber-light: rgba(180,83,9,0.08);
+  --font-display: 'Hanken Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+
+.deck { width: 100vw; height: 100vh; position: relative; }
+
+/* ── SLIDE BASE ── */
+.slide {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  transform: translateY(16px);
+  overflow: hidden;
+}
+.slide.active {
+  opacity: 1; pointer-events: all; transform: translateY(0);
+}
+.slide.exit {
+  opacity: 0; transform: translateY(-16px);
+}
+
+/* ── SLIDE THEMES ── */
+.slide-light { background: var(--white); color: var(--ink); }
+.slide-surface { background: var(--surface); color: var(--ink); }
+.slide-dark { background: var(--near-black); color: var(--white); }
+.slide-teal { background: var(--teal); color: var(--white); }
+.slide-ink { background: var(--ink); color: var(--white); }
+
+/* ── LAYOUT HELPERS ── */
+.slide-inner {
+  flex: 1; display: flex; flex-direction: column;
+  padding: 64px 80px; max-width: 1440px; margin: 0 auto; width: 100%;
+}
+.slide-inner.centered {
+  align-items: center; justify-content: center; text-align: center;
+}
+.slide-inner.split {
+  flex-direction: row; align-items: center; gap: 80px;
+}
+.col { flex: 1; min-width: 0; }
+
+/* ── TYPOGRAPHY ── */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px; font-weight: 500;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  margin-bottom: 20px; display: inline-flex; align-items: center; gap: 8px;
+}
+.eyebrow-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--teal); flex-shrink: 0;
+}
+.slide-dark .eyebrow-dot, .slide-teal .eyebrow-dot, .slide-ink .eyebrow-dot { background: var(--teal-light); border: 1px solid rgba(0,106,97,0.4); }
+
+.headline {
+  font-family: var(--font-display);
+  font-weight: 900; line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.hl-xl { font-size: clamp(52px, 6vw, 88px); }
+.hl-lg { font-size: clamp(40px, 5vw, 68px); }
+.hl-md { font-size: clamp(28px, 3.5vw, 44px); }
+.hl-sm { font-size: clamp(22px, 2.5vw, 32px); }
+
+.teal-word { color: var(--teal); }
+.slide-dark .teal-word, .slide-ink .teal-word { color: #6bd8cb; }
+.lavender-word { color: var(--lavender); }
+.dim-word { opacity: 0.4; }
+
+.body-text {
+  font-family: var(--font-body);
+  font-size: clamp(15px, 1.5vw, 18px);
+  line-height: 1.65; color: var(--ink-dim);
+}
+.slide-dark .body-text, .slide-teal .body-text, .slide-ink .body-text { color: rgba(255,255,255,0.65); }
+
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+}
+
+/* ── CHIPS ── */
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 6px 14px; border-radius: 999px;
+}
+.chip-teal { background: var(--teal-light); color: var(--teal); border: 1px solid rgba(0,106,97,0.2); }
+.chip-error { background: var(--error-light); color: var(--error); border: 1px solid rgba(186,26,26,0.2); }
+.chip-lavender { background: var(--lavender-light); color: var(--lavender); border: 1px solid rgba(112,115,255,0.2); }
+.chip-amber { background: var(--amber-light); color: var(--amber); border: 1px solid rgba(180,83,9,0.2); }
+.chip-white { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+
+/* ── CARDS ── */
+.card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 20px; padding: 28px 32px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.04);
+}
+.card-dark {
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px; padding: 28px 32px;
+}
+.card-teal-border { border-left: 3px solid var(--teal); }
+.card-error-border { border-left: 3px solid var(--error); }
+
+/* ── STAT BLOCK ── */
+.stat-value {
+  font-family: var(--font-display); font-weight: 900;
+  font-size: clamp(48px, 5.5vw, 80px); line-height: 1;
+  letter-spacing: -0.03em;
+}
+.stat-label {
+  font-family: var(--font-mono); font-size: 11px;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  margin-top: 8px; opacity: 0.6;
+}
+.stat-desc {
+  font-family: var(--font-body); font-size: 14px;
+  line-height: 1.5; margin-top: 12px; opacity: 0.6;
+}
+
+/* ── PIPELINE ── */
+.pipeline { display: flex; align-items: center; gap: 0; }
+.pipe-step {
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center; flex: 1; position: relative;
+}
+.pipe-step::after {
+  content: '→';
+  position: absolute; right: -12px; top: 20px;
+  font-size: 18px; color: var(--border); line-height: 1;
+}
+.pipe-step:last-child::after { display: none; }
+.pipe-icon {
+  width: 48px; height: 48px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 10px; font-size: 20px;
+  background: var(--surface); border: 1px solid var(--border);
+  transition: all 0.3s;
+}
+.pipe-step.active .pipe-icon { background: var(--teal); border-color: var(--teal); }
+.pipe-name { font-family: var(--font-display); font-size: 13px; font-weight: 600; }
+.pipe-sub { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.5; margin-top: 4px; }
+
+/* ── INTERACTION CARD ── */
+.int-card {
+  border-radius: 16px; padding: 20px 24px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.int-header { display: flex; align-items: center; justify-content: space-between; }
+.int-drugs { font-family: var(--font-display); font-weight: 700; font-size: 16px; }
+.int-body { font-family: var(--font-body); font-size: 13px; line-height: 1.5; opacity: 0.75; }
+.int-rec { font-family: var(--font-mono); font-size: 11px; color: var(--teal); margin-top: 4px; }
+
+/* ── TIMELINE ── */
+.timeline { position: relative; padding-left: 28px; display: flex; flex-direction: column; gap: 20px; }
+.timeline::before {
+  content: ''; position: absolute; left: 7px; top: 6px; bottom: 6px;
+  width: 2px; background: var(--border);
+}
+.slide-dark .timeline::before { background: rgba(255,255,255,0.1); }
+.t-item { position: relative; }
+.t-dot {
+  position: absolute; left: -25px; top: 5px;
+  width: 12px; height: 12px; border-radius: 50%;
+  border: 3px solid var(--white); background: var(--teal);
+  box-shadow: 0 0 0 2px var(--teal);
+}
+.slide-dark .t-dot { border-color: var(--near-black); }
+.t-label { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.5; margin-bottom: 3px; }
+.t-title { font-family: var(--font-display); font-weight: 600; font-size: 15px; }
+.t-sub { font-family: var(--font-body); font-size: 13px; opacity: 0.6; margin-top: 2px; }
+
+/* ── PROGRESS BAR ── */
+.prog-bar { height: 4px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+.prog-fill { height: 100%; border-radius: 999px; background: var(--teal); }
+
+/* ── GRID ── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+/* ── SLIDE NUMBER / NAV ── */
+.nav {
+  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 16px; z-index: 100;
+  background: rgba(255,255,255,0.9); backdrop-filter: blur(16px);
+  border: 1px solid var(--border); border-radius: 999px;
+  padding: 10px 20px; box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+}
+.nav button {
+  background: none; border: none; cursor: pointer;
+  font-family: var(--font-mono); font-size: 13px; color: var(--ink);
+  padding: 4px 10px; border-radius: 999px; transition: all 0.15s;
+}
+.nav button:hover { background: var(--surface); }
+.nav .slide-counter { font-family: var(--font-mono); font-size: 12px; color: var(--ink-dim); min-width: 48px; text-align: center; }
+.nav-dots { display: flex; gap: 6px; align-items: center; }
+.nav-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--border);
+  transition: all 0.2s; cursor: pointer; border: none; padding: 0;
+}
+.nav-dot.on { background: var(--teal); width: 18px; border-radius: 3px; }
+
+/* ── DECORATIVE ── */
+.grid-bg {
+  position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background-image: linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 48px 48px; opacity: 0.4;
+}
+.slide-dark .grid-bg {
+  background-image: linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+  opacity: 1;
+}
+.glow-teal {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(0,106,97,0.12) 0%, transparent 70%);
+}
+.glow-lavender {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(112,115,255,0.10) 0%, transparent 70%);
+}
+.z1 { position: relative; z-index: 1; }
+
+/* ── SLIDE-SPECIFIC ── */
+
+/* S1 — Title */
+#s1 .big-tag {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.15em;
+  text-transform: uppercase; color: var(--teal); margin-bottom: 28px;
+  display: flex; align-items: center; gap: 10px;
+}
+#s1 .big-tag::before { content: ''; width: 32px; height: 1px; background: var(--teal); }
+
+/* S2 — Problem */
+#s2 .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+#s2 .stat-item { padding: 40px 48px; border-right: 1px solid rgba(255,255,255,0.08); }
+#s2 .stat-item:last-child { border-right: none; }
+
+/* S3 — Root cause */
+#s3 .cause-row {
+  display: flex; align-items: flex-start; gap: 20px;
+  padding: 24px 0; border-bottom: 1px solid var(--border);
+}
+#s3 .cause-row:last-child { border-bottom: none; }
+#s3 .cause-num {
+  font-family: var(--font-mono); font-size: 11px; color: var(--teal);
+  min-width: 28px; padding-top: 2px;
+}
+
+/* S4 — Solution */
+#s4 .solution-hero {
+  font-family: var(--font-display); font-weight: 900;
+  font-size: clamp(36px, 4vw, 56px); line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+/* S6 — Demo teaser card */
+#s6 .demo-card {
+  background: var(--near-black); border-radius: 24px; overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+#s6 .demo-topbar {
+  padding: 14px 20px; background: rgba(255,255,255,0.04);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  display: flex; align-items: center; gap: 8px;
+}
+#s6 .demo-dot { width: 10px; height: 10px; border-radius: 50%; }
+#s6 .demo-body { padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+
+/* S9 — Objections */
+#s9 .obj-row {
+  padding: 24px 32px; border-radius: 16px;
+  display: flex; align-items: flex-start; gap: 20px;
+  background: var(--surface); border: 1px solid var(--border);
+}
+#s9 .obj-q { font-family: var(--font-display); font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+#s9 .obj-a { font-family: var(--font-body); font-size: 14px; line-height: 1.55; color: var(--ink-dim); }
+#s9 .obj-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+
+/* S10 — Market */
+#s10 .market-num {
+  font-family: var(--font-display); font-weight: 900;
+  font-size: clamp(36px, 4vw, 56px); line-height: 1;
+  letter-spacing: -0.03em; color: var(--teal);
+}
+
+/* S12 — Closing */
+#s12 .closing-line {
+  font-family: var(--font-display); font-weight: 900;
+  font-size: clamp(44px, 5.5vw, 76px);
+  line-height: 1.05; letter-spacing: -0.03em;
+}
+
+/* Keyboard hint */
+.key-hint {
+  position: fixed; bottom: 28px; right: 32px;
+  font-family: var(--font-mono); font-size: 10px; color: rgba(0,0,0,0.3);
+  z-index: 100;
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.anim-1 { animation: fadeSlideUp 0.5s ease 0.1s both; }
+.anim-2 { animation: fadeSlideUp 0.5s ease 0.25s both; }
+.anim-3 { animation: fadeSlideUp 0.5s ease 0.4s both; }
+.anim-4 { animation: fadeSlideUp 0.5s ease 0.55s both; }
+.anim-5 { animation: fadeSlideUp 0.5s ease 0.7s both; }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- ════════════════════════════════════════════
+     SLIDE 1 — TITLE
+════════════════════════════════════════════ -->
+<div class="slide slide-dark" id="s1">
+  <div class="grid-bg"></div>
+  <div class="glow-teal" style="width:700px;height:700px;top:-200px;right:-100px;"></div>
+  <div class="glow-lavender" style="width:500px;height:500px;bottom:-100px;left:-100px;"></div>
+  <div class="slide-inner" style="justify-content:center;">
+    <div class="z1">
+      <div class="big-tag anim-1">FAR AWAY 2026 · Agentic & Autonomous Systems</div>
+      <h1 class="headline hl-xl anim-2" style="max-width:900px;">
+        YOUKEN<br/>
+        <span style="font-weight:400;opacity:0.35;font-size:0.55em;letter-spacing:-0.01em;line-height:1.3;display:block;margin-top:16px;">
+          Clinical Intelligence for<br/>Paper-First India.
+        </span>
+      </h1>
+      <div class="anim-3" style="display:flex;gap:12px;margin-top:48px;flex-wrap:wrap;">
+        <span class="chip chip-white">OCR → FHIR R4</span>
+        <span class="chip chip-white">60+ Drug Interaction Pairs</span>
+        <span class="chip chip-white">ABDM Compatible</span>
+        <span class="chip chip-white">Offline-First</span>
+      </div>
+      <p class="anim-4" style="font-family:var(--font-mono);font-size:11px;opacity:0.3;margin-top:48px;letter-spacing:0.08em;text-transform:uppercase;">
+        Built for India · Powered by Groq Llama 3.3 70B · FHIR R4 · Supabase
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SLIDE 2 — THE PROBLEM (NUMBERS)
+════════════════════════════════════════════ -->
+<div class="slide slide-dark" id="s2">
+  <div class="grid-bg"></div>
+  <div class="glow-teal" style="width:500px;height:500px;top:-100px;left:50%;transform:translateX(-50%);"></div>
+  <div class="slide-inner z1" style="justify-content:center;gap:48px;">
+    <div class="anim-1">
+      <div class="eyebrow" style="color:rgba(255,255,255,0.4);">
+        <span class="eyebrow-dot"></span>The Scale of the Problem
+      </div>
+      <h2 class="headline hl-lg anim-2">
+        Indian healthcare runs on paper.<br/>
+        <span class="teal-word">People die for it.</span>
+      </h2>
+    </div>
+    <div class="stat-grid anim-3" style="border:1px solid rgba(255,255,255,0.08);border-radius:24px;overflow:hidden;">
+      <div class="stat-item">
+        <div class="stat-value" style="color:#ff6b6b;">125k+</div>
+        <div class="stat-label">Annual Deaths</div>
+        <div class="stat-desc">from medication errors — the direct result of no shared prescription history.</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" style="color:#ffd93d;">68%</div>
+        <div class="stat-label">Multiple Doctors</div>
+        <div class="stat-desc">of chronic patients visit 3+ doctors with zero data continuity between them.</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" style="color:#6bd8cb;">90%+</div>
+        <div class="stat-label">Paper Records</div>
+        <div class="stat-desc">of clinical data is locked in handwritten prescriptions, invisible to any system.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SLIDE 3 — ROOT CAUSE
+════════════════════════════════════════════ -->
+<div class="slide slide-light" id="s3">
+  <div class="slide-inner split">
+    <div class="col anim-1">
+      <div class="eyebrow">
+        <span class="eyebrow-dot"></span>Root Cause
+      </div>
+      <h2 class="headline hl-lg" style="max-width:480px;">
+        The data exists.<br/>
+        <span class="teal-word">No one can read it.</span>
+      </h2>
+      <p class="body-text" style="margin-top:24px;max-width:440px;">
+        ABDM is India's national health infrastructure — but 87% of private hospitals haven't adopted it. Not because of technology. Because of trust, cost, and a fundamental unwillingness to let data leave hospital walls.
+      </p>
+    </div>
+    <div class="col anim-2">
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:24px 28px;border-bottom:1px solid var(--border);">
+          <div class="mono-label" style="color:var(--ink-dim);margin-bottom:4px;">Why existing solutions fail</div>
+        </div>
+        <div id="s3-causes" style="padding:8px 0;">
+          <div class="cause-row" style="padding:20px 28px;">
+            <div class="cause-num">01</div>
+            <div>
+              <div style="font-family:var(--font-display);font-weight:600;font-size:15px;">Paper-first reality</div>
+              <div style="font-family:var(--font-body);font-size:13px;color:var(--ink-dim);margin-top:4px;">No system digitizes handwritten Indian prescriptions with generic/brand normalization at scale.</div>
+            </div>
+          </div>
+          <div class="cause-row" style="padding:20px 28px;">
+            <div class="cause-num">02</div>
+            <div>
+              <div style="font-family:var(--font-display);font-weight:600;font-size:15px;">Hospital data fear</div>
+              <div style="font-family:var(--font-body);font-size:13px;color:var(--ink-dim);margin-top:4px;">Institutions won't share records — even anonymized — due to liability and re-identification risk.</div>
+            </div>
+          </div>
+          <div class="cause-row" style="padding:20px 28px;">
+            <div class="cause-num">03</div>
+            <div>
+              <div style="font-family:var(--font-display);font-weight:600;font-size:15px;">No intelligence layer</div>
+              <div style="font-family:var(--font-body);font-size:13px;color:var(--ink-dim);margin-top:4px;">Even digitized records don't detect interactions, flag risks, or generate clinical insights autonomously.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SLIDE 4 — THE SOLUTION
+════════════════════════════════════════════ -->
+<div class="slide slide-teal" id="s4">
+  <div class="glow-lavender" style="width:600px;height:600px;top:-100px;right:-100px;opacity:0.5;"></div>
+  <div class="slide-inner centered z1" style="gap:40px;">
+    <div class="anim-1">
+      <div class="eyebrow" style="color:rgba(255,255,255,0.5);justify-content:center;">
+        <span class="eyebrow-dot" style="background:rgba(255,255,255,0.4);"></span>The Reframe
+      </div>
+      <div class="solution-hero anim-2" style="max-width:900px;">
+        Don't move hospital data.<br/>
+        <span style="opacity:0.35;">Give patients</span> a portable<br/>
+        intelligence layer.
+      </div>
+    </div>
+    <p class="body-text anim-3" style="max-width:680px;color:rgba(255,255,255,0.7);font-size:clamp(16px,1.6vw,20px);">
+      Patients own their records. They authorize sharing. Hospitals never "share" anything — they process documents, and patients carry the intelligence. DPDP Act 2023 compliant by design.
+    </p>
+    <div class="anim-4" style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;">
+      <div style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:16px 24px;text-align:center;">
+        <div style="font-family:var(--font-display);font-weight:700;font-size:20px;">ABDM</div>
+        <div style="font-family:var(--font-mono);font-size:10px;opacity:0.6;text-transform:uppercase;letter-spacing:0.08em;margin-top:4px;">Compatible</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:16px 24px;text-align:center;">
+        <div style="font-family:var(--font-display);font-weight:700;font-size:20px;">FHIR R4</div>
+        <div style="font-family:var(--font-mono);font-size:10px;opacity:0.6;text-transform:uppercase;letter-spacing:0.08em;margin-top:4px;">Standard</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:16px 24px;text-align:center;">
+        <div style="font-family:var(--font-display);font-weight:700;font-size:20px;">DPDP</div>
+        <div style="font-family:var(--font-mono);font-size:10px;opacity:0.6;text-transform:uppercase;letter-spacing:0.08em;margin-top:4px;">Act 2023</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:16px 24px;text-align:center;">
+        <div style="font-family:var(--font-display);font-weight:700;font-size:20px;">Offline</div>
+        <div style="font-family:var(--font-mono);font-size:10px;opacity:0.6;text-transform:uppercase;letter-spacing:0.08em;margin-top:4px;">First</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SLIDE 5 — THE PIPELINE
+════════════════════════════════════════════ -->
+<div class="slide slide-light" id="s5">
+  <div class="slide-inner" style="justify-content:center;gap:48px;">
+    <div class="anim-1">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>Agentic & Autonomous Systems</div>
+      <h2 class="headline hl-md">
+        7-step autonomous pipeline.<br/>
+        <span class="teal-word">Zero human intervention.</span>
+      </h2>
+      <p class="body-text" style="margin-top:16px;max-width:700px;">
+        Drop an image. Eight seconds later — normalized medications, FHIR bundle, drug interactions, and clinical insights. Fully autonomous, end-to-end.
+      </p>
+    </div>
+    <div class="pipeline anim-2" style="padding:0 16px;">
+      <div class="pipe-step">
+        <div class="pipe-icon">🔍</div>
+        <div class="pipe-name">OCR</div>
+        <div class="pipe-sub">Tesseract</div>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-icon">📖</div>
+        <div class="pipe-name">Dictionary</div>
+        <div class="pipe-sub">60k Terms</div>
+      </div>
+      <div class="pipe-step active">
+        <div class="pipe-icon" style="color:white;">🧠</div>
+        <div class="pipe-name" style="color:var(--teal);">AI Parse</div>
+        <div class="pipe-sub">Llama 3.3</div>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-icon">⚖️</div>
+        <div class="pipe-name">Normalize</div>
+        <div class="pipe-sub">Generic/Brand</div>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-icon">📋</div>
+        <div class="pipe-name">FHIR R4</div>
+        <div class="pipe-sub">HL7 Standard</div>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-icon">💡</div>
+        <div class="pipe-name">Insights</div>
+        <div class="pipe-sub">Rule + AI</div>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-icon">💾</div>
+        <div class="pipe-name">Persist</div>
+        <div class="pipe-sub">Supabase</div>
+      </div>
+    </div>
+    <div class="grid-4 anim-3" style="max-width:800px;margin:0 auto;">
+      <div style="text-align:center;padding:20px;background:var(--surface);border-radius:16px;border:1px solid var(--border);">
+        <div style="font-family:var(--font-display);font-weight:800;font-size:28px;color:var(--teal);">&lt; 8s</div>
+        <div class="mono-label" style="color:var(--ink-dim);margin-top:6px;">End-to-end</div>
+      </div>
+      <div style="text-align:center;padding:20px;background:var(--surface);border-radius:16px;border:1px solid var(--border);">
+        <div style="font-family:var(--font-display);font-weight:800;font-size:28px;color:var(--teal);">60+</div>
+        <div class="mono-label" style="color:var(--ink-dim);margin-top:6px;">Drug Pairs</div>
+      </div>
+      <div style="text-align:center;padding:20px;background:var(--surface);border-radius:16px;border:1px solid var(--border);">
+        <div style="font-family:var(--font-display);font-weight:800;font-size:28px;color:var(--teal);">4</div>
+        <div class="mono-label" style="color:var(--ink-dim);margin-top:6px;">Severity Levels</div>
+      </div>
+      <div style="text-align:center;padding:20px;background:var(--surface);border-radius:16px;border:1px solid var(--border);">
+        <div style="font-family:var(--font-display);font-weight:800;font-size:28px;color:var(--teal);">FHIR</div>
+        <div class="mono-label" style="color:var(--ink-dim);margin-top:6px;">R4 Output</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SLIDE 6 — DRUG INTERACTION DEMO
+════════════════════════════════════════════ -->
+<div class="slide slide-light" id="s6">
+  <div class="slide-inner split" style="gap:60px;">
+    <div class="col anim-1">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>Clinical Intelligence</div>
+      <h2 class="headline hl-md" style="max-width:480px;">
+        Catches what doctors miss<br/>across 3 different clinics.
+      </h2>
+      <p class="body-text" style="margin-top:20px;max-width:440px;">
+        YOUKEN's rule engine cross-references every drug combination against 60+ clinically validated interaction pairs — with mechanism, severity, and management guidance.
+      </p>
+      <div style="margin-top:32px;display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;align-items:center;gap:12px;font-family:var(--font-body);font-size:14px;">
+          <span style="color:var(--teal);font-size:18px;">✓</span> Contraindicated pairs blocked immediately
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;font-family:var(--font-body);font-size:14px;">
+          <span style="color:var(--teal);font-size:18px;">✓</span> Mechanism of interaction explained
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;font-family:var(--font-body);font-size:14px;">
+          <span style="color:var(--teal);font-size:18px;">✓</span> Clinical management recommendation
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;font-family:var(--font-body);font-size:14px;">
+          <span style="color:var(--teal);font-size:18px;">✓</span> Multi-session reconciliation
+        </div>
+      </div>
+    </div>
+    <div class="col anim-2">
+      <div class="demo-card">
+        <div class="demo-topbar">
+          <div class="demo-dot" style="background:#ff5f57;"></div>
+          <div class="demo-dot" style="background:#febc2e;"></div>
+          <div class="demo-dot" style="background:#28c840;"></div>
+          <span style="font-family:var(--font-mono);font-size:11px;color:rgba(255,255,255,0.3);margin-left:8px;">Drug Interactions · Case 01</span>
+        </div>
+        <div class="demo-body">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <span style="font-family:var(--font-mono);font-size:10px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:0.1em;">Detected Interactions</span>
+            <span style="font-family:var(--font-mono);font-size:10px;color:#ff6b6b;">3 found</span>
+          </div>
+          <div style="background:rgba(186,26,26,0.15);border:1px solid rgba(186,26,26,0.3);border-left:3px solid #ff6b6b;border-radius:12px;padding:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-family:var(--font-display);font-weight:700;color:#fff;font-size:14px;">Warfarin + Amiodarone</span>
+              <span style="font-family:var(--font-mono);font-size:10px;background:rgba(186,26,26,0.3);color:#ff8080;padding:3px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:0.08em;">Contraindicated</span>
+            </div>
+            <p style="font-family:var(--font-body);font-size:12px;color:rgba(255,255,255,0.55);line-height:1.5;">Amiodarone inhibits CYP2C9 and CYP3A4, dramatically increasing warfarin plasma levels. Risk of fatal hemorrhage.</p>
+            <p style="font-family:var(--font-mono);font-size:11px;color:#6bd8cb;margin-top:10px;">→ Reduce warfarin dose by 30-50%. Daily INR monitoring required.</p>
+          </div>
+          <div style="background:rgba(180,83,9,0.1);border:1px solid rgba(180,83,9,0.25);border-left:3px solid #f59e0b;border-radius:12px;padding:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-family:var(--font-display);font-weight:700;color:#fff;font-size:14px;">Digoxin + Amiodarone</span>
+              <span style="font-family:var(--font-mono);font-size:10px;background:rgba(180,83,9,0.2);color:#f59e0b;padding:3px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:0.08em;">High</span>
+            </div>
+            <p style="font-family:var(--font-body);font-size:12px;color:rgba(255,255,255,0.55);line-height:1.5;">Amiodarone increases digoxin serum concentration by 70%. Risk of bradycardia and toxicity.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SLIDE 7 — OFFLINE FIRST
+════════════════════════════════════════════ -->
+<div class="slide slide-light" id="s7">
+  <div class="slide-inner split" style="gap:60px;">
+    <div class="col anim-1">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>India-Specific Architecture</div>
+      <h2 class="headline hl-md" style="max-width:480px;">
+        Built for clinics where<br/>
+        <span class="teal-word">WiFi is optional.</span>
+      </h2>
+      <p class="body-text" style="margin-top:20px;max-width:440px;">
+        Tier 2 and 3 hospitals in India have intermittent connectivity. YOUKEN's offline queue ensures no prescription is ever lost — processing happens the moment connectivity returns.
+      </p>
+    </div>
+    <div class="col anim-2">
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:20px 28px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+          <div style="font-family:var(--font-display);font-weight:600;font-size:15px;">Offline Queue</div>
+          <span class="chip chip-amber">Offline</span>
+        </div>
+        <div style="padding:20px 28px;display:flex;flex-direction:column;gap:12px;">
+          <div class="timeline">
+            <div class="t-item">
+              <div class="t-dot"></div>
+              <div class="t-label">Step 1</div>
+              <div class="t-title">File stored in IndexedDB</div>
+              <div class="t-sub">Survives browser restart, page refresh, device sleep</div>
+            </div>
+            <div class="t-item">
+              <div class="t-dot"></div>
+              <div class="t-label">Step 2</div>
+              <div class="t-title">Connectivity detected</div>
+              <div class="t-sub">Real ping to /health endpoint — not just navigator.onLine</div>
+            </div>
+            <div class="t-item">
+              <div class="t-dot" style="background:var(--teal);"></div>
+              <div class="t-label">Step 3</div>
+              <div class="t-title">Auto-sync through full pipeline</div>
+              <div class="t-sub">OCR → AI → FHIR → Insights — same as live upload</div>
+            </div>
+          </div>
+          <div style="margin-top:8px;padding:16px;background:var(--teal-light);border-radius:12px;border:1px solid rgba(0,106,97,0.15);">
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--teal);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.08em;">Retry logic</div>
+            <div style="font-family:var(--font-body);font-size:13px;color:var(--ink-dim);">5 retries · Exponential backoff (2s → 4s → 8s → 16s → 32s)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SLIDE 8 — MOAT / COMPETITIVE
+════════════════════════════════════════════ -->
+<div class="slide slide-ink" id="s8">
+  <div class="grid-bg"></div>
+  <div class="glow-teal" style="width:600px;height:600px;bottom:-200px;right:-100px;"></div>
+  <div class="slide-inner z1" style="justify-content:center;gap:48px;">
+    <div class="anim-1" style="text-align:center;">
+      <div class="eyebrow" style="color:rgba(255,255,255,0.4);justify-content:center;">
+        <span class="eyebrow-dot"></span>Competitive Moat
+      </div>
+      <h2 class="headline hl-md">Why nobody else has built this.</h2>
+    </div>
+    <div class="grid-3 anim-2" style="max-width:1100px;margin:0 auto;">
+      <div class="card-dark" style="border-top:2px solid var(--teal);">
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--teal);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px;">Insight 01</div>
+        <div style="font-family:var(--font-display);font-weight:700;font-size:18px;margin-bottom:10px;">Paper-first OCR</div>
+        <p style="font-family:var(--font-body);font-size:13px;line-height:1.6;opacity:0.55;">Indian handwriting. Multilingual drug names. Generic/brand normalization. Nobody has fine-tuned for this specific domain at this depth.</p>
+      </div>
+      <div class="card-dark" style="border-top:2px solid var(--lavender);">
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--lavender);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px;">Insight 02</div>
+        <div style="font-family:var(--font-display);font-weight:700;font-size:18px;margin-bottom:10px;">Patient-owned model</div>
+        <p style="font-family:var(--font-body);font-size:13px;line-height:1.6;opacity:0.55;">Eliminates every hospital objection — they never share anything. Patients carry the intelligence. ABDM alignment turns a competitor into a partnership story.</p>
+      </div>
+      <div class="card-dark" style="border-top:2px solid #ffd93d;">
+        <div style="font-family:var(--font-mono);font-size:11px;color:#ffd93d;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px;">Insight 03</div>
+        <div style="font-family:var(--font-display);font-weight:700;font-size:18px;margin-bottom:10px;">Intelligence layer</div>
+        <p style="font-family:var(--font-body);font-size:13px;line-height:1.6;opacity:0.55;">Not just digitization. The AI layer detects cross-prescription interactions, generates FHIR bundles, and answers clinical queries — autonomously, on every upload.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SLIDE 9 — OBJECTIONS ANSWERED
+════════════════════════════════════════════ -->
+<div class="slide slide-surface" id="s9">
+  <div class="slide-inner" style="justify-content:center;gap:40px;">
+    <div class="anim-1">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>Objections Addressed</div>
+      <h2 class="headline hl-md">Questions judges will ask.<br/><span class="teal-word">Answered in the product.</span></h2>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;max-width:1100px;width:100%;anim-2">
+      <div class="obj-row anim-2">
+        <div class="obj-icon">🏥</div>
+        <div>
+          <div class="obj-q">"Hospitals won't share patient data — even anonymized."</div>
+          <div class="obj-a">They don't have to. Patient-controlled model means hospitals never share anything. Patients authorize access. The fear disappears entirely.</div>
+        </div>
+      </div>
+      <div class="obj-row anim-3">
+        <div class="obj-icon">🇮🇳</div>
+        <div>
+          <div class="obj-q">"ABDM already does this — what's the differentiation?"</div>
+          <div class="obj-a">ABDM is infrastructure with 13% private adoption. YOUKEN is the intelligence layer on top — OCR, normalization, interaction detection, FHIR generation. We make ABDM actually work for paper-first India.</div>
+        </div>
+      </div>
+      <div class="obj-row anim-4">
+        <div class="obj-icon">⚖️</div>
+        <div>
+          <div class="obj-q">"Who's liable when a doctor acts on a patient-shared record?"</div>
+          <div class="obj-a">YOUKEN surfaces confidence scores and source provenance. Doctors see exactly where data came from and can verify before acting. Liability sits with the clinical decision, not the data infrastructure.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SLIDE 10 — MARKET & BUYERS
+════════════════════════════════════════════ -->
+<div class="slide slide-light" id="s10">
+  <div class="slide-inner split" style="gap:80px;">
+    <div class="col anim-1">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>Market Opportunity</div>
+      <h2 class="headline hl-md" style="max-width:480px;">A $8.6B market with no dominant intelligence player.</h2>
+      <div style="margin-top:32px;display:flex;flex-direction:column;gap:20px;">
+        <div>
+          <div class="market-num">$8.6B</div>
+          <div class="mono-label" style="color:var(--ink-dim);margin-top:6px;">India Healthcare IT Market by 2027</div>
+        </div>
+        <div>
+          <div class="market-num" style="font-size:clamp(28px,3vw,44px);">50,000+</div>
+          <div class="mono-label" style="color:var(--ink-dim);margin-top:6px;">Hospitals with 200+ beds — Primary buyers</div>
+        </div>
+      </div>
+    </div>
+    <div class="col anim-2">
+      <div style="font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink-dim);margin-bottom:20px;">Who buys YOUKEN</div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card card-teal-border">
+          <div style="font-family:var(--font-display);font-weight:700;font-size:15px;">Hospital Pharmacy & Clinical Leads</div>
+          <div style="font-family:var(--font-body);font-size:13px;color:var(--ink-dim);margin-top:4px;">$10–50K/yr · 200+ bed hospitals · Reduce ADEs, cut reconciliation time</div>
+          <div class="prog-bar"><div class="prog-fill" style="width:85%;"></div></div>
+        </div>
+        <div class="card" style="border-left:3px solid var(--lavender);">
+          <div style="font-family:var(--font-display);font-weight:700;font-size:15px;">Insurance & TPA</div>
+          <div style="font-family:var(--font-body);font-size:13px;color:var(--ink-dim);margin-top:4px;">Fraud detection · Pre-auth automation · Risk stratification</div>
+          <div class="prog-bar"><div class="prog-fill" style="width:65%;background:var(--lavender);"></div></div>
+        </div>
+        <div class="card" style="border-left:3px solid #ffd93d;">
+          <div style="font-family:var(--font-display);font-weight:700;font-size:15px;">Pharma & Research</div>
+          <div style="font-family:var(--font-body);font-size:13px;color:var(--ink-dim);margin-top:4px;">De-identified medication data · Longitudinal cohort studies</div>
+          <div class="prog-bar"><div class="prog-fill" style="width:50%;background:#ffd93d;"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SLIDE 11 — TRACTION & WHAT'S BUILT
+════════════════════════════════════════════ -->
+<div class="slide slide-light" id="s11">
+  <div class="slide-inner" style="justify-content:center;gap:40px;">
+    <div class="anim-1" style="text-align:center;">
+      <div class="eyebrow" style="justify-content:center;"><span class="eyebrow-dot"></span>What We've Built</div>
+      <h2 class="headline hl-md">Working product. Live demo. Today.</h2>
+      <p class="body-text" style="margin-top:16px;max-width:600px;margin-left:auto;margin-right:auto;">Not a mockup. Not a prototype. A fully functional clinical intelligence platform running on real infrastructure.</p>
+    </div>
+    <div class="grid-3 anim-2" style="max-width:1100px;width:100%;">
+      <div class="card">
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--teal);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:16px;">Frontend</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-family:var(--font-body);font-size:13px;">✓ Next.js 14 · TypeScript</div>
+          <div style="font-family:var(--font-body);font-size:13px;">✓ 8 full pages built</div>
+          <div style="font-family:var(--font-body);font-size:13px;">✓ Offline queue (IndexedDB)</div>
+          <div style="font-family:var(--font-body);font-size:13px;">✓ FHIR R4 viewer</div>
+          <div style="font-family:var(--font-body);font-size:13px;">✓ Real-time drug alerts</div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--teal);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:16px;">Backend</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-family:var(--font-body);font-size:13px;">✓ Node.js 20 · Express · TypeScript</div>
+          <div style="font-family:var(--font-body);font-size:13px;">✓ Tesseract OCR pipeline</div>
+          <div style="font-family:var(--font-body);font-size:13px;">✓ Groq Llama 3.3 70B</div>
+          <div style="font-family:var(--font-body);font-size:13px;">✓ 60+ drug interaction pairs</div>
+          <div style="font-family:var(--font-body);font-size:13px;">✓ FHIR R4 mapper</div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--teal);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:16px;">Infrastructure</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-family:var(--font-body);font-size:13px;">✓ Supabase · PostgreSQL</div>
+          <div style="font-family:var(--font-body);font-size:13px;">✓ 10 clinical test cases</div>
+          <div style="font-family:var(--font-body);font-size:13px;">✓ Patient registry + sessions</div>
+          <div style="font-family:var(--font-body);font-size:13px;">✓ Multi-session reconciliation</div>
+          <div style="font-family:var(--font-body);font-size:13px;">✓ Export · FHIR · Text · JSON</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SLIDE 12 — CLOSING
+════════════════════════════════════════════ -->
+<div class="slide slide-dark" id="s12">
+  <div class="grid-bg"></div>
+  <div class="glow-teal" style="width:800px;height:800px;top:50%;left:50%;transform:translate(-50%,-50%);"></div>
+  <div class="slide-inner centered z1" style="gap:32px;">
+    <div class="anim-1">
+      <div class="eyebrow" style="color:rgba(255,255,255,0.4);justify-content:center;">
+        <span class="eyebrow-dot"></span>The Vision
+      </div>
+      <div class="closing-line anim-2">
+        Every prescription<br/>
+        <span class="teal-word">has a story.</span><br/>
+        <span class="dim-word">YOUKEN makes it</span><br/>
+        understandable.
+      </div>
+    </div>
+    <p class="body-text anim-3" style="max-width:600px;font-size:clamp(16px,1.5vw,20px);">
+      We're not building another health app. We're building the intelligence layer that makes India's clinical data actually usable — starting with the 90% that's still on paper.
+    </p>
+    <div class="anim-4" style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:16px;">
+      <div style="text-align:center;padding:20px 32px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:16px;">
+        <div style="font-family:var(--font-display);font-weight:900;font-size:22px;">FAR AWAY 2026</div>
+        <div style="font-family:var(--font-mono);font-size:10px;opacity:0.4;text-transform:uppercase;letter-spacing:0.1em;margin-top:6px;">Agentic & Autonomous Systems</div>
+      </div>
+    </div>
+    <p class="anim-5" style="font-family:var(--font-mono);font-size:11px;opacity:0.25;text-transform:uppercase;letter-spacing:0.12em;margin-top:8px;">
+      Demo follows ↓
+    </p>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <button onclick="prev()">←</button>
+  <div class="nav-dots" id="dots"></div>
+  <span class="slide-counter" id="counter">1 / 12</span>
+  <button onclick="next()">→</button>
+</nav>
+<div class="key-hint" id="keyHint">← → to navigate · F for fullscreen</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+let cur = 0;
+
+const dotsEl = document.getElementById('dots');
+const counterEl = document.getElementById('counter');
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('button');
+  d.className = 'nav-dot' + (i === 0 ? ' on' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(idx) {
+  if (idx < 0 || idx >= total) return;
+  slides[cur].classList.remove('active');
+  slides[cur].classList.add('exit');
+  setTimeout(() => slides[cur].classList.remove('exit'), 500);
+  cur = idx;
+  slides[cur].classList.add('active');
+  // Re-trigger animations
+  slides[cur].querySelectorAll('[class*="anim-"]').forEach(el => {
+    el.style.animation = 'none';
+    el.offsetHeight;
+    el.style.animation = '';
+  });
+  document.querySelectorAll('.nav-dot').forEach((d, i) => d.classList.toggle('on', i === cur));
+  counterEl.textContent = `${cur + 1} / ${total}`;
+}
+
+function next() { goTo(cur + 1); }
+function prev() { goTo(cur - 1); }
+
+// Init
+slides[0].classList.add('active');
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+  if (e.key === 'f' || e.key === 'F') document.documentElement.requestFullscreen?.();
+  if (e.key === 'Escape') document.exitFullscreen?.();
+});
+
+// Hide key hint after 4s
+setTimeout(() => { document.getElementById('keyHint').style.opacity = '0'; }, 4000);
+</script>
+</body>
+</html>
